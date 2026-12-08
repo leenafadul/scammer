@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
@@ -20,7 +20,7 @@ function formatRuntime(minutes) {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
-export default function RecommendationsPage() {
+function Recommendations() {
   const params = useParams();
   const id = params.id;
 
@@ -35,8 +35,6 @@ export default function RecommendationsPage() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    // useEffect itself can't be async, so we make an async function
-    // inside it and call it right away
     async function load() {
       const detailsRes = await fetch(`/api/details?type=${type}&id=${id}`);
       const detailsData = await detailsRes.json();
@@ -180,5 +178,13 @@ export default function RecommendationsPage() {
         </Link>
       </p>
     </main>
+  );
+}
+
+export default function RecommendationsPage() {
+  return (
+    <Suspense fallback={<p>Loading…</p>}>
+      <Recommendations />
+    </Suspense>
   );
 }
