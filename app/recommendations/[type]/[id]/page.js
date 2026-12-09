@@ -59,7 +59,6 @@ function Recommendations() {
     load();
   }, [type, id]);
 
-  // Work out the values we show, using plain if statements
   let title = "";
   let date = "";
   let year = "";
@@ -78,7 +77,6 @@ function Recommendations() {
       year = date.slice(0, 4);
     }
 
-    // Build the genre list with a for loop
     if (details.genres) {
       const names = [];
       for (let i = 0; i < details.genres.length; i++) {
@@ -88,7 +86,6 @@ function Recommendations() {
     }
   }
 
-  // Only keep recommendations that have a poster
   const recsWithPosters = [];
   for (let i = 0; i < recs.length; i++) {
     if (recs[i].poster_path) {
