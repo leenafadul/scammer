@@ -4,17 +4,21 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
-type Media = {
-  id: number;
-  title?: string;
-  name?: string;
-  media_type?: string;
-  poster_path: string | null;
-};
+
+function getType(mediaType) {
+  if (mediaType === "tv") {
+    return "tv";
+  }
+  return "movie";
+}
 
 function Search() {
   const searchParams = useSearchParams();
-  const q = searchParams.get("q") || "";
+
+  let q = searchParams.get("q");
+  if (!q) {
+    q = "";
+  }
 
   return (
     <main className="p-8 max-w-5xl mx-auto">
@@ -27,7 +31,7 @@ function Search() {
   );
 }
 
-function SearchForm({ initialQuery }: { initialQuery: string }) {
+function SearchForm({ initialQuery }) {
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
 
@@ -35,7 +39,6 @@ function SearchForm({ initialQuery }: { initialQuery: string }) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        // Puts the search in the address (/?q=...) so Back keeps the results
         router.push(`/?q=${encodeURIComponent(query)}`);
       }}
     >
@@ -52,15 +55,14 @@ function SearchForm({ initialQuery }: { initialQuery: string }) {
   );
 }
 
-function Results({ q }: { q: string }) {
-  const [results, setResults] = useState<Media[]>([]);
+function Results({ q }) {
+  const [results, setResults] = useState([]);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
     async function search() {
       const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
       const data = await res.json();
-      console.log("search response:", data);
 
       if (!res.ok || data.status_message) {
         setMessage(data.status_message || `Request failed (${res.status})`);
@@ -76,6 +78,13 @@ function Results({ q }: { q: string }) {
     search();
   }, [q]);
 
+  const resultsWithPosters = [];
+  for (let i = 0; i < results.length; i++) {
+    if (results[i].poster_path) {
+      resultsWithPosters.push(results[i]);
+    }
+  }
+
   return (
     <>
       {message && <p className="mt-4 text-red-600">{message}</p>}
@@ -83,18 +92,13 @@ function Results({ q }: { q: string }) {
       <h2 className="text-xl font-semibold mt-6">Results</h2>
       <p className="text-sm text-gray-500 mb-2">Click a poster to see recommendations.</p>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {results
-          .filter((r) => r.poster_path)
-          .map((r) => {
-            const type = r.media_type === "tv" ? "tv" : "movie";
-            return (
-              <Link key={r.id} href={`/recommendations/${type}/${r.id}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`https://image.tmdb.org/t/p/w300${r.poster_path}`} alt="" />
-                <p>{r.title || r.name}</p>
-              </Link>
-            );
-          })}
+        {/* CHANGED: no more .filter() chain, and the type now comes from getType() */}
+        {resultsWithPosters.map((r) => (
+          <Link key={r.id} href={`/recommendations/${getType(r.media_type)}/${r.id}`}>
+            <img src={`https://image.tmdb.org/t/p/w300${r.poster_path}`} alt="" />
+            <p>{r.title || r.name}</p>
+          </Link>
+        ))}
       </div>
     </>
   );
