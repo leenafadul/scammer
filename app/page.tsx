@@ -18,7 +18,8 @@ function Search() {
 
   return (
     <main className="p-8 max-w-5xl mx-auto">
-      <h1 className="text-3xl font-bold mb-4">Movie & TV Recommender</h1>
+      <h1>SCAMMER</h1>
+      <h2 className="text-3xl font-bold mb-4">Super Cool Amazing MultiMedia Experience Reccomender</h2>
       {/* key={q} refills the box with the search when returning to this page */}
       <SearchForm key={`form-${q}`} initialQuery={q} />
       {q && <Results key={`results-${q}`} q={q} />}
